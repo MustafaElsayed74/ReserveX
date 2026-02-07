@@ -1,0 +1,89 @@
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="subtitle">Join TravelPlatform today</p>
+
+        <div class="error-message" *ngIf="errorMessage">
+            {{ errorMessage }}
+        </div>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+                    <input type="text" id="first_name" formControlName="first_name" placeholder="First name"
+                        [class.invalid]="registerForm.get('first_name')?.invalid && registerForm.get('first_name')?.touched" />
+                    <span class="error"
+                        *ngIf="registerForm.get('first_name')?.hasError('required') && registerForm.get('first_name')?.touched">
+                        First name is required
+                    </span>
+                </div>
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" id="last_name" formControlName="last_name" placeholder="Last name"
+                        [class.invalid]="registerForm.get('last_name')?.invalid && registerForm.get('last_name')?.touched" />
+                    <span class="error"
+                        *ngIf="registerForm.get('last_name')?.hasError('required') && registerForm.get('last_name')?.touched">
+                        Last name is required
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" formControlName="email" placeholder="Enter your email"
+                    [class.invalid]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" />
+                <span class="error"
+                    *ngIf="registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched">
+                    Email is required
+                </span>
+                <span class="error"
+                    *ngIf="registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched">
+                    Please enter a valid email
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone (optional)</label>
+                <input type="tel" id="phone" formControlName="phone" placeholder="Phone number" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" formControlName="password" placeholder="Create a password"
+                    [class.invalid]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" />
+                <span class="error"
+                    *ngIf="registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched">
+                    Password is required
+                </span>
+                <span class="error"
+                    *ngIf="registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched">
+                    Password must be at least 8 characters
+                </span>
+                <span class="error"
+                    *ngIf="registerForm.get('password')?.hasError('passwordStrength') && registerForm.get('password')?.touched">
+                    Password must include uppercase, lowercase, number, and special character
+                </span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" formControlName="confirm_password"
+                    placeholder="Confirm your password"
+                    [class.invalid]="registerForm.hasError('mismatch') && registerForm.get('confirm_password')?.touched" />
+                <span class="error"
+                    *ngIf="registerForm.hasError('mismatch') && registerForm.get('confirm_password')?.touched">
+                    Passwords do not match
+                </span>
+            </div>
+
+            <button type="submit" class="btn-primary" [disabled]="registerForm.invalid || isLoading">
+                {{ isLoading ? 'Creating account...' : 'Create Account' }}
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a routerLink="/auth/login">Sign In</a></p>
+        </div>
+    </div>
+</div>

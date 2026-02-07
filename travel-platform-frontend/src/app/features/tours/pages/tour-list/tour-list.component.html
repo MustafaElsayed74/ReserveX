@@ -1,0 +1,128 @@
+<div class="tour-list-page">
+    <!-- Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <h1>Explore Tours</h1>
+            <p>Discover amazing experiences around the world</p>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <!-- Search & Controls -->
+        <div class="controls-bar">
+            <div class="search-box">
+                <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearch()"
+                    placeholder="Search tours by name, location..." />
+                <button class="search-btn" (click)="onSearch()">Search</button>
+            </div>
+            <div class="control-actions">
+                <select [(ngModel)]="selectedSort" (change)="onSortChange()">
+                    <option *ngFor="let opt of sortOptions" [value]="opt.value">{{ opt.label }}</option>
+                </select>
+                <button class="filter-toggle" (click)="toggleFilters()">
+                    {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- Filters Panel -->
+        <div class="filters-panel" *ngIf="showFilters">
+            <div class="filter-group">
+                <label>Location</label>
+                <input type="text" [(ngModel)]="filter.location" (change)="onFilterChange()"
+                    placeholder="e.g. Paris, Tokyo..." />
+            </div>
+            <div class="filter-group">
+                <label>Difficulty</label>
+                <select [(ngModel)]="filter.difficulty" (change)="onFilterChange()">
+                    <option *ngFor="let d of difficulties" [ngValue]="d.value">{{ d.label }}</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Min Price ($)</label>
+                <input type="number" [(ngModel)]="filter.minPrice" (change)="onFilterChange()" placeholder="0" />
+            </div>
+            <div class="filter-group">
+                <label>Max Price ($)</label>
+                <input type="number" [(ngModel)]="filter.maxPrice" (change)="onFilterChange()" placeholder="Any" />
+            </div>
+            <div class="filter-group">
+                <label>Min Rating</label>
+                <select [(ngModel)]="filter.minRating" (change)="onFilterChange()">
+                    <option [ngValue]="undefined">Any</option>
+                    <option [ngValue]="3">3+ Stars</option>
+                    <option [ngValue]="4">4+ Stars</option>
+                    <option [ngValue]="4.5">4.5+ Stars</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Date From</label>
+                <input type="date" [(ngModel)]="filter.dateFrom" (change)="onFilterChange()" />
+            </div>
+            <div class="filter-group">
+                <label>Date To</label>
+                <input type="date" [(ngModel)]="filter.dateTo" (change)="onFilterChange()" />
+            </div>
+            <div class="filter-actions">
+                <button class="clear-btn" (click)="clearFilters()">Clear All</button>
+            </div>
+        </div>
+
+        <!-- Results info -->
+        <div class="results-info" *ngIf="!loading">
+            <span>{{ totalCount }} tour{{ totalCount !== 1 ? 's' : '' }} found</span>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading-container" *ngIf="loading">
+            <div class="spinner"></div>
+            <p>Loading tours...</p>
+        </div>
+
+        <!-- Tour Grid -->
+        <div class="tour-grid" *ngIf="!loading && tours.length > 0">
+            <div class="tour-card" *ngFor="let tour of tours" [routerLink]="['/tours', tour.slug]">
+                <div class="card-image">
+                    <img [src]="tour.mainImageUrl || 'assets/placeholder-tour.jpg'" [alt]="tour.title" />
+                    <span class="difficulty-badge" [class]="'diff-' + tour.difficulty">
+                        {{ getDifficultyLabel(tour.difficulty) }}
+                    </span>
+                    <span class="recommended-badge" *ngIf="tour.isRecommended">Recommended</span>
+                </div>
+                <div class="card-content">
+                    <h3>{{ tour.title }}</h3>
+                    <div class="card-meta">
+                        <span class="location">📍 {{ tour.location }}</span>
+                        <span class="duration">⏱ {{ tour.duration }}</span>
+                    </div>
+                    <p class="summary">{{ tour.summary }}</p>
+                    <div class="card-footer">
+                        <div class="rating" *ngIf="tour.averageRating">
+                            <span class="stars">⭐ {{ tour.averageRating | number:'1.1-1' }}</span>
+                            <span class="review-count">({{ tour.reviewCount }})</span>
+                        </div>
+                        <div class="price" *ngIf="tour.startingPrice">
+                            From <strong>${{ tour.startingPrice | number:'1.0-0' }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" *ngIf="!loading && tours.length === 0">
+            <h3>No tours found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+            <button class="btn-primary" (click)="clearFilters()">Clear Filters</button>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination" *ngIf="totalPages > 1">
+            <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">&laquo; Prev</button>
+            <button *ngFor="let page of getPages()" (click)="goToPage(page)" [class.active]="page === currentPage">
+                {{ page }}
+            </button>
+            <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next &raquo;</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,235 @@
+<div class="tour-detail-page" *ngIf="!loading && tour">
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a routerLink="/">Home</a> / <a routerLink="/tours">Tours</a> / <span>{{ tour.title }}</span>
+  </div>
+
+  <!-- Gallery -->
+  <div class="gallery-section">
+    <div class="main-image">
+      <img [src]="currentImage" [alt]="tour.title" />
+      <span class="difficulty-badge" [class]="getDifficultyClass(tour.difficulty)">
+        {{ getDifficultyLabel(tour.difficulty) }}
+      </span>
+    </div>
+    <div class="thumbnail-strip" *ngIf="allImages.length > 1">
+      <div
+        class="thumb"
+        *ngFor="let img of allImages; let i = index"
+        [class.active]="i === selectedImageIndex"
+        (click)="selectImage(i)"
+      >
+        <img [src]="img.url" [alt]="img.caption || 'Tour image'" />
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-layout">
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="tour-header">
+        <h1>{{ tour.title }}</h1>
+        <div class="tour-meta">
+          <span class="location">📍 {{ tour.location }}</span>
+          <span class="duration">⏱ {{ tour.duration }}</span>
+          <span class="rating" *ngIf="tour.averageRating">
+            ⭐ {{ tour.averageRating | number:'1.1-1' }} ({{ tour.reviewCount }} reviews)
+          </span>
+        </div>
+        <div class="tags" *ngIf="tour.tags?.length">
+          <span class="tag" *ngFor="let tag of tour.tags">{{ tag }}</span>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">Overview</button>
+        <button [class.active]="activeTab === 'itinerary'" (click)="activeTab = 'itinerary'">Highlights & Activities</button>
+        <button [class.active]="activeTab === 'inclusions'" (click)="activeTab = 'inclusions'">Inclusions</button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <!-- Overview -->
+        <div *ngIf="activeTab === 'overview'" class="tab-panel">
+          <p class="summary">{{ tour.summary }}</p>
+          <div class="description" [innerHTML]="tour.fullDescription"></div>
+
+          <div class="info-grid">
+            <div class="info-item" *ngIf="tour.languages">
+              <strong>Languages</strong>
+              <span>{{ tour.languages }}</span>
+            </div>
+            <div class="info-item">
+              <strong>Transport</strong>
+              <span>{{ tour.transportIncluded ? 'Included' : 'Not included' }}</span>
+            </div>
+            <div class="info-item" *ngIf="tour.meetingPoint">
+              <strong>Meeting Point</strong>
+              <span>{{ tour.meetingPoint }}</span>
+            </div>
+            <div class="info-item" *ngIf="tour.providerInfo">
+              <strong>Provider</strong>
+              <span>{{ tour.providerInfo }}</span>
+            </div>
+          </div>
+
+          <div class="cancellation" *ngIf="tour.cancellationPolicy">
+            <h3>Cancellation Policy</h3>
+            <p>{{ tour.cancellationPolicy }}</p>
+          </div>
+        </div>
+
+        <!-- Highlights & Activities -->
+        <div *ngIf="activeTab === 'itinerary'" class="tab-panel">
+          <div class="list-section" *ngIf="tour.highlights?.length">
+            <h3>Highlights</h3>
+            <ul class="check-list">
+              <li *ngFor="let h of tour.highlights">{{ h }}</li>
+            </ul>
+          </div>
+          <div class="list-section" *ngIf="tour.activities?.length">
+            <h3>Activities</h3>
+            <ul class="activity-list">
+              <li *ngFor="let a of tour.activities">{{ a }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Inclusions / Exclusions -->
+        <div *ngIf="activeTab === 'inclusions'" class="tab-panel">
+          <div class="inclusions-grid">
+            <div class="inc-section" *ngIf="tour.inclusions?.length">
+              <h3>What's Included</h3>
+              <ul class="included">
+                <li *ngFor="let item of tour.inclusions">✅ {{ item }}</li>
+              </ul>
+            </div>
+            <div class="inc-section" *ngIf="tour.exclusions?.length">
+              <h3>What's Not Included</h3>
+              <ul class="excluded">
+                <li *ngFor="let item of tour.exclusions">❌ {{ item }}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar - Booking -->
+    <div class="sidebar">
+      <div class="booking-card">
+        <div class="price-display" *ngIf="getLowestPrice() as price">
+          <span class="from">From</span>
+          <span class="amount">${{ price | number:'1.0-0' }}</span>
+          <span class="per">per adult</span>
+        </div>
+
+        <!-- Price Tiers -->
+        <div class="price-tiers" *ngIf="tour.priceTiers?.length">
+          <h4>Price Tiers</h4>
+          <div class="tier" *ngFor="let tier of tour.priceTiers">
+            <div class="tier-name">{{ tier.name }}</div>
+            <div class="tier-prices">
+              <span>Adult: ${{ tier.adultPrice | number:'1.0-0' }}</span>
+              <span>Child: ${{ tier.childPrice | number:'1.0-0' }}</span>
+              <span>Infant: ${{ tier.infantPrice | number:'1.0-0' }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Schedule Selection -->
+        <div class="schedule-select" *ngIf="getUpcomingSchedules().length > 0">
+          <h4>Select Date</h4>
+          <div
+            class="schedule-option"
+            *ngFor="let sched of getUpcomingSchedules()"
+            [class.selected]="selectedSchedule?.id === sched.id"
+            (click)="onScheduleSelect(sched)"
+          >
+            <div class="sched-date">{{ sched.startDate | date:'mediumDate' }}</div>
+            <div class="sched-info">
+              <span class="tier-label">{{ sched.priceTierName }}</span>
+              <span class="slots">{{ sched.availableSlots }} spots left</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pax Selection -->
+        <div class="pax-selection">
+          <h4>Travelers</h4>
+          <div class="pax-row">
+            <label>Adults</label>
+            <div class="pax-controls">
+              <button (click)="adults = adults > 1 ? adults - 1 : 1">−</button>
+              <span>{{ adults }}</span>
+              <button (click)="adults = adults + 1">+</button>
+            </div>
+          </div>
+          <div class="pax-row">
+            <label>Children</label>
+            <div class="pax-controls">
+              <button (click)="children = children > 0 ? children - 1 : 0">−</button>
+              <span>{{ children }}</span>
+              <button (click)="children = children + 1">+</button>
+            </div>
+          </div>
+          <div class="pax-row">
+            <label>Infants</label>
+            <div class="pax-controls">
+              <button (click)="infants = infants > 0 ? infants - 1 : 0">−</button>
+              <span>{{ infants }}</span>
+              <button (click)="infants = infants + 1">+</button>
+            </div>
+          </div>
+        </div>
+
+        <button
+          class="check-btn"
+          (click)="checkAvailability()"
+          [disabled]="!selectedSchedule || checkingAvailability"
+        >
+          {{ checkingAvailability ? 'Checking...' : 'Check Availability' }}
+        </button>
+
+        <!-- Availability Result -->
+        <div class="availability-result" *ngIf="availability">
+          <div class="avail-status" [class.available]="availability.available" [class.unavailable]="!availability.available">
+            {{ availability.available ? '✅ Available!' : '❌ Not enough spots' }}
+          </div>
+          <div class="avail-detail" *ngIf="availability.available">
+            <div class="total-price">
+              Total: <strong>{{ availability.currency }} {{ availability.totalPrice | number:'1.2-2' }}</strong>
+            </div>
+            <button class="book-btn" disabled>Book Now (Coming in Phase 3)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Similar Tours -->
+  <div class="similar-section" *ngIf="similarTours.length > 0">
+    <h2>Similar Tours</h2>
+    <div class="similar-grid">
+      <a
+        class="similar-card"
+        *ngFor="let st of similarTours"
+        [routerLink]="['/tours', st.slug]"
+      >
+        <img [src]="st.mainImageUrl || 'assets/placeholder-tour.jpg'" [alt]="st.title" />
+        <div class="similar-info">
+          <h4>{{ st.title }}</h4>
+          <span class="similar-meta">📍 {{ st.location }} · ⏱ {{ st.duration }}</span>
+          <span class="similar-price" *ngIf="st.startingPrice">From ${{ st.startingPrice | number:'1.0-0' }}</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-container" *ngIf="loading">
+  <div class="spinner"></div>
+  <p>Loading tour details...</p>
+</div>
